@@ -33,10 +33,10 @@ This repository is the NebulaGraph Connector for Apache Spark for NebulaGraph 5.
 
    These commands will generate the corresponding targets:
    ```agsl
-     spark-connector/spark2.4/target/nebula-connector_spark2.4-5.3-SNAPSHOT.jar
+     spark-connector/spark2.4/target/nebula-connector_spark2.4-5.4-SNAPSHOT.jar
    ```
    ```agsl
-     spark-connector/spark3/target/nebula-connector_spark3-5.3-SNAPSHOT.jar
+     spark-connector/spark3/target/nebula-connector_spark3-5.4-SNAPSHOT.jar
    ```
    
 ## Integration with Apache Spark Applications

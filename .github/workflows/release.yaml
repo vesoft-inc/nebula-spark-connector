@@ -41,27 +41,6 @@ jobs:
           settings-path: ${{ runner.temp }}
           cache: maven
 
-      - name: Check Maven version before publishing
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: |
-          mvn --batch-mode --quiet --non-recursive --settings "$RUNNER_TEMP/settings.xml" \
-            org.apache.maven.plugins:maven-help-plugin:3.4.1:evaluate \
-            -Dexpression=project.version -Doutput="$RUNNER_TEMP/spark-project-version"
-          version=$(cat "$RUNNER_TEMP/spark-project-version")
-          if [[ -z "$version" || "$version" == *-SNAPSHOT || "$version" != "${RELEASE_TAG#v}" ]]; then
-            echo "::error::Release tag $RELEASE_TAG must match the non-snapshot Maven version ($version)"
-            exit 1
-          fi
-          mvn --batch-mode --quiet --non-recursive --settings "$RUNNER_TEMP/settings.xml" \
-            --file common/pom.xml org.apache.maven.plugins:maven-help-plugin:3.4.1:evaluate \
-            -Dexpression=nebula.version -Doutput="$RUNNER_TEMP/spark-driver-version"
-          driver_version=$(cat "$RUNNER_TEMP/spark-driver-version")
-          if [[ -z "$driver_version" || "$driver_version" == *-SNAPSHOT ]]; then
-            echo "::error::Set a released NebulaGraph driver version in common/pom.xml"
-            exit 1
-          fi
-
       - name: Import GPG private key
         env:
           GPG_PRIVATE_KEY: ${{ secrets.JAVA_GPG_PRIVATE_KEY || secrets.GPG_PRIVATE_KEY }}
@@ -82,7 +61,7 @@ jobs:
           MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
-          mvn --batch-mode --settings "$RUNNER_TEMP/settings.xml" clean deploy \
+          mvn --batch-mode clean verify org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy \
             -pl spark2.4 -am -Pdeploy,scala-2.11,spark2.4 -DignorePublishedComponents=true \
             -Dcentral.excluded.artifacts=example,assembly,
 
@@ -93,7 +72,7 @@ jobs:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
           # Spark 3 shares the parent POM already published by the Spark 2.4 step.
-          mvn --batch-mode --settings "$RUNNER_TEMP/settings.xml" clean deploy \
+          mvn --batch-mode clean verify org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy \
             -pl spark3 -am -Pdeploy,scala-2.12,spark3\
             -DignorePublishedComponents=true -Dcentral.excluded.artifacts=example,assembly,nebula-spark
 

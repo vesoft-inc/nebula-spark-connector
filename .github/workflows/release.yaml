@@ -29,7 +29,7 @@ jobs:
         uses: stCarolas/setup-maven@v5
         with:
           maven-version: 3.8.2
-          
+
       - name: Set up JDK 8
         uses: actions/setup-java@v4
         with:
@@ -38,7 +38,6 @@ jobs:
           server-id: central
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
-          settings-path: ${{ runner.temp }}
           cache: maven
 
       - name: Import GPG private key
@@ -59,21 +58,21 @@ jobs:
         env:
           MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          MAVEN_GPG_PASSPHRASE: ""
         run: |
-          mvn --batch-mode clean verify org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy \
+          mvn --batch-mode clean deploy \
             -pl spark2.4 -am -Pdeploy,scala-2.11,spark2.4 -DignorePublishedComponents=true \
-            -Dcentral.excluded.artifacts=example,assembly,
+            -Dcentral.excluded.artifacts=example,assembly
 
       - name: Build, sign and publish Spark 3 release artifacts
         env:
           MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          MAVEN_GPG_PASSPHRASE: ""
         run: |
           # Spark 3 shares the parent POM already published by the Spark 2.4 step.
-          mvn --batch-mode clean verify org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy \
-            -pl spark3 -am -Pdeploy,scala-2.12,spark3\
+          mvn --batch-mode clean deploy \
+            -pl spark3 -am -Pdeploy,scala-2.12,spark3 \
             -DignorePublishedComponents=true -Dcentral.excluded.artifacts=example,assembly,nebula-spark
 
       - name: Remove GPG keyring
